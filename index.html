@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REST API Learning Hub | Interactive Sandbox & Guide</title>
+  <meta name="description" content="An interactive web application for learning REST API concepts, featuring a live request simulator, a mock database visualizer, tutorials, and quizzes.">
+  <!-- Google Fonts: Outfit & Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <!-- CSS Styles -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- Background Glow Effects -->
+  <div class="glow-bg glow-1"></div>
+  <div class="glow-bg glow-2"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-network-wired"></i>
+      <span>RESTify<span>.learn</span></span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-target="playground"><i class="fa-solid fa-laptop-code"></i> Playground</button>
+      <button class="nav-btn" data-target="guide"><i class="fa-solid fa-book-open"></i> REST Guide</button>
+      <button class="nav-btn" data-target="quiz"><i class="fa-solid fa-graduation-cap"></i> Practice Quiz</button>
+    </nav>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- SECTION 1: PLAYGROUND (Interactive Simulator & DB Viewer) -->
+    <section id="playground" class="tab-content active">
+      <div class="section-header">
+        <h1>REST API Playground</h1>
+        <p>Experiment with HTTP requests and watch the mock database update in real-time.</p>
+      </div>
+
+      <!-- Presets & Guide Helper -->
+      <div class="presets-container card">
+        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Quick Presets</h3>
+        <p>Select a preset to load a pre-configured request into the simulator:</p>
+        <div class="preset-buttons">
+          <button class="btn btn-preset" data-preset="get-users" data-method="GET" data-url="http://localhost/api/users">
+            <span class="badge badge-get">GET</span> Get All Users
+          </button>
+          <button class="btn btn-preset" data-preset="get-user-1" data-method="GET" data-url="http://localhost/api/users/1">
+            <span class="badge badge-get">GET</span> Get User #1
+          </button>
+          <button class="btn btn-preset" data-preset="post-user" data-method="POST" data-url="http://localhost/api/users">
+            <span class="badge badge-post">POST</span> Create New User
+          </button>
+          <button class="btn btn-preset" data-preset="put-user" data-method="PUT" data-url="http://localhost/api/users/1">
+            <span class="badge badge-put">PUT</span> Update User #1
+          </button>
+          <button class="btn btn-preset" data-preset="delete-user" data-method="DELETE" data-url="http://localhost/api/users/2">
+            <span class="badge badge-delete">DELETE</span> Delete User #2
+          </button>
+        </div>
+      </div>
+
+      <div class="playground-grid">
+        
+        <!-- Left: Request Builder & Response -->
+        <div class="left-panel">
+          <!-- Request Panel -->
+          <div class="card request-card">
+            <div class="panel-header">
+              <h2>Request Builder</h2>
+              <span class="info-tooltip" title="Build your HTTP request here. Choose method, URL, headers, and request body."><i class="fa-solid fa-circle-info"></i></span>
+            </div>
+            
+            <div class="request-bar">
+              <select id="method-select" class="form-control">
+                <option value="GET" class="opt-get">GET</option>
+                <option value="POST" class="opt-post">POST</option>
+                <option value="PUT" class="opt-put">PUT</option>
+                <option value="DELETE" class="opt-delete">DELETE</option>
+              </select>
+              <input type="text" id="url-input" class="form-control" value="http://localhost/api/users" placeholder="http://localhost/api/..." autocomplete="off">
+              <button id="send-btn" class="btn btn-primary">
+                <span>Send</span> <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+
+            <!-- Request Tabs -->
+            <div class="request-tabs">
+              <div class="tab-headers">
+                <button class="req-tab-btn active" data-tab="tab-headers">Headers</button>
+                <button class="req-tab-btn" data-tab="tab-body">Body (JSON)</button>
+              </div>
+              
+              <div class="tab-panes">
+                <!-- Headers Tab -->
+                <div id="tab-headers" class="tab-pane active">
+                  <div class="header-row">
+                    <span class="header-key-label">Key</span>
+                    <span class="header-value-label">Value</span>
+                  </div>
+                  <div class="header-inputs">
+                    <div class="header-pair">
+                      <input type="text" class="form-control req-header-key" value="Content-Type" readonly>
+                      <input type="text" class="form-control req-header-val" value="application/json" readonly>
+                    </div>
+                    <div class="header-pair">
+                      <input type="text" class="form-control req-header-key" placeholder="Authorization" value="Bearer demo_token_123">
+                      <input type="text" class="form-control req-header-val" placeholder="Value">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Body Tab -->
+                <div id="tab-body" class="tab-pane">
+                  <textarea id="body-json" class="form-control code-editor" placeholder="Write JSON body here...">{
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "role": "Developer"
+}</textarea>
+                  <div class="json-validation-msg" id="json-error"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Response Panel -->
+          <div class="card response-card">
+            <div class="panel-header">
+              <h2>Response</h2>
+              <div class="response-stats" id="response-stats" style="display: none;">
+                <span class="stat-badge status-200" id="response-status">200 OK</span>
+                <span class="stat-badge" id="response-time"><i class="fa-regular fa-clock"></i> 12ms</span>
+              </div>
+            </div>
+
+            <div id="response-placeholder" class="placeholder-container">
+              <i class="fa-solid fa-reply-all"></i>
+              <p>Configure a request and click <strong>Send</strong> to view the response status, headers, and body.</p>
+            </div>
+
+            <div id="response-details" class="response-details" style="display: none;">
+              <!-- Response Headers -->
+              <div class="resp-headers-section">
+                <div class="collapsible-header" id="toggle-headers">
+                  <span>Response Headers</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <pre id="response-headers" class="code-block"></pre>
+              </div>
+
+              <!-- Response Body -->
+              <div class="resp-body-section">
+                <div class="body-title">Response Body (JSON)</div>
+                <pre id="response-body" class="code-block json-hl"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Mock Database & Sandbox State -->
+        <div class="right-panel">
+          <!-- Database Visualizer Card -->
+          <div class="card db-card">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-database text-gradient"></i> Mock Database State</h2>
+              <button id="reset-db-btn" class="btn btn-secondary btn-sm" title="Reset Database to initial seed state"><i class="fa-solid fa-rotate-left"></i> Reset DB</button>
+            </div>
+            <p class="panel-desc">This is the visual simulation of the backend database. Sending <code>POST</code>, <code>PUT</code>, or <code>DELETE</code> requests will modify these entries in real-time!</p>
+            
+            <div class="db-visualizer" id="db-visualizer">
+              <!-- Dynamically populated user cards -->
+            </div>
+          </div>
+
+          <!-- Sandbox Docs -->
+          <div class="card help-card">
+            <h3><i class="fa-solid fa-server"></i> Supported Endpoints</h3>
+            <p>Our mock server handles the following URLs locally:</p>
+            <table class="endpoints-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>URL Pattern</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-get">GET</span></td>
+                  <td><code>/api/users</code></td>
+                  <td>Returns list of all users</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-get">GET</span></td>
+                  <td><code>/api/users/:id</code></td>
+                  <td>Returns a single user by ID</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-post">POST</span></td>
+                  <td><code>/api/users</code></td>
+                  <td>Creates a user (needs JSON body)</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-put">PUT</span></td>
+                  <td><code>/api/users/:id</code></td>
+                  <td>Updates a user by ID (needs JSON body)</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-delete">DELETE</span></td>
+                  <td><code>/api/users/:id</code></td>
+                  <td>Deletes a user by ID</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: REST GUIDE (Educational Materials) -->
+    <section id="guide" class="tab-content">
+      <div class="section-header">
+        <h1>REST API Guide</h1>
+        <p>Learn the fundamental concepts that power web APIs, microservices, and modern web apps.</p>
+      </div>
+
+      <div class="guide-container">
+        <!-- Sidebar Navigation for Guide -->
+        <div class="guide-sidebar card">
+          <ul class="guide-nav">
+            <li class="active" data-guide-section="what-is-rest">What is REST?</li>
+            <li data-guide-section="http-verbs">HTTP Verbs / Methods</li>
+            <li data-guide-section="status-codes">HTTP Status Codes</li>
+            <li data-guide-section="req-resp">Request & Response Structure</li>
+            <li data-guide-section="best-practices">API Design Best Practices</li>
+          </ul>
+        </div>
+
+        <!-- Guide Contents -->
+        <div class="guide-content-panel card">
+          <!-- Section 1: What is REST? -->
+          <div id="what-is-rest" class="guide-section active">
+            <h2>What is a REST API?</h2>
+            <p><strong>REST</strong> stands for <strong>Representational State Transfer</strong>. It is an architectural style for designing networked applications, created by Roy Fielding in 2000. An API (Application Programming Interface) that conforms to the design principles of REST is called a <strong>RESTful API</strong>.</p>
+            
+            <div class="highlight-box">
+              <h4>Key Characteristics:</h4>
+              <ul>
+                <li><strong>Stateless:</strong> Each request from a client must contain all the information needed to understand and process the request. The server doesn't store client session state.</li>
+                <li><strong>Client-Server:</strong> The client (frontend) and server (backend) are completely separated and can evolve independently.</li>
+                <li><strong>Cacheable:</strong> Responses should define themselves as cacheable or not to improve performance.</li>
+                <li><strong>Uniform Interface:</strong> The communication between client and server must follow standardized rules (using HTTP methods, resource URIs, and JSON/XML formats).</li>
+              </ul>
+            </div>
+
+            <p>In REST, everything is treated as a <strong>Resource</strong> (e.g., users, products, orders). Each resource is identified by a unique URL (Uniform Resource Locator) called an <strong>Endpoint</strong>.</p>
+          </div>
+
+          <!-- Section 2: HTTP Verbs -->
+          <div id="http-verbs" class="guide-section">
+            <h2>HTTP Methods (Verbs)</h2>
+            <p>HTTP defines a set of request methods to indicate the desired action to be performed for a given resource. The most common CRUD (Create, Read, Update, Delete) methods are:</p>
+            
+            <div class="verbs-list">
+              <div class="verb-item card">
+                <div class="verb-header">
+                  <span class="badge badge-get">GET</span>
+                  <h3>Retrieve Data</h3>
+                </div>
+                <p>Used to read/retrieve resources from the server. It must be <strong>Safe</strong> and <strong>Idempotent</strong> (calling it multiple times doesn't change database state or produce side effects).</p>
+                <p><em>Example:</em> <code>GET /api/users</code> retrieves all users.</p>
+              </div>
+
+              <div class="verb-item card">
+                <div class="verb-header">
+                  <span class="badge badge-post">POST</span>
+                  <h3>Create Data</h3>
+                </div>
+                <p>Used to send data to the server to create a new resource. It is <strong>neither safe nor idempotent</strong> (sending duplicate POST requests will create multiple resources).</p>
+                <p><em>Example:</em> <code>POST /api/users</code> with body data creates a new user.</p>
+              </div>
+
+              <div class="verb-item card">
+                <div class="verb-header">
+                  <span class="badge badge-put">PUT</span>
+                  <h3>Replace Data</h3>
+                </div>
+                <p>Used to update an existing resource by replacing it entirely. It is <strong>idempotent</strong> (replacing a resource multiple times with the exact same data produces the same end state).</p>
+                <p><em>Example:</em> <code>PUT /api/users/1</code> updates all details of user #1.</p>
+              </div>
+
+              <div class="verb-item card">
+                <div class="verb-header">
+                  <span class="badge badge-delete">DELETE</span>
+                  <h3>Remove Data</h3>
+                </div>
+                <p>Used to delete a specific resource. It is <strong>idempotent</strong> (deleting a resource once deletes it; subsequent deletions return a success or 404, but the data remains gone).</p>
+                <p><em>Example:</em> <code>DELETE /api/users/1</code> deletes user #1.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Status Codes -->
+          <div id="status-codes" class="guide-section">
+            <h2>HTTP Status Codes</h2>
+            <p>HTTP response status codes indicate whether a specific HTTP request has been successfully completed. They are grouped into five classes:</p>
+            
+            <div class="status-grid">
+              <div class="status-class card">
+                <div class="class-title text-success"><i class="fa-regular fa-circle-check"></i> 2xx Success</div>
+                <p>The action was successfully received, understood, and accepted.</p>
+                <ul>
+                  <li><code>200 OK</code>: Request succeeded.</li>
+                  <li><code>201 Created</code>: Request succeeded and a new resource was created.</li>
+                  <li><code>204 No Content</code>: Succeeded, but there is no payload content to return (often used for DELETE).</li>
+                </ul>
+              </div>
+
+              <div class="status-class card">
+                <div class="class-title text-info"><i class="fa-solid fa-arrow-turn-right"></i> 3xx Redirection</div>
+                <p>Further action needs to be taken by the user agent to complete the request.</p>
+                <ul>
+                  <li><code>301 Moved Permanently</code>: The URL of the requested resource has been changed permanently.</li>
+                  <li><code>304 Not Modified</code>: Tells the client that the cached response is still valid.</li>
+                </ul>
+              </div>
+
+              <div class="status-class card">
+                <div class="class-title text-warning"><i class="fa-solid fa-triangle-exclamation"></i> 4xx Client Errors</div>
+                <p>The request contains bad syntax or cannot be fulfilled (client-side issue).</p>
+                <ul>
+                  <li><code>400 Bad Request</code>: Server cannot process request due to client error (e.g. malformed JSON).</li>
+                  <li><code>401 Unauthorized</code>: Client must authenticate itself to get the response.</li>
+                  <li><code>403 Forbidden</code>: Client does not have access rights to the content.</li>
+                  <li><code>404 Not Found</code>: The server cannot find the requested resource.</li>
+                </ul>
+              </div>
+
+              <div class="status-class card">
+                <div class="class-title text-danger"><i class="fa-solid fa-skull-crossbones"></i> 5xx Server Errors</div>
+                <p>The server failed to fulfill an apparently valid request (server-side issue).</p>
+                <ul>
+                  <li><code>500 Internal Server Error</code>: The server encountered a situation it doesn't know how to handle.</li>
+                  <li><code>503 Service Unavailable</code>: Server is not ready to handle the request (e.g. overloaded or down).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Request & Response -->
+          <div id="req-resp" class="guide-section">
+            <h2>Anatomy of REST Communication</h2>
+            <p>Every REST interaction follows a simple request-response cycle over HTTP.</p>
+            
+            <div class="anatomy-grid">
+              <div class="anatomy-card card">
+                <h3><i class="fa-solid fa-paper-plane text-gradient"></i> The Request</h3>
+                <ul>
+                  <li><strong>HTTP Method:</strong> The action to perform (e.g., GET, POST).</li>
+                  <li><strong>Endpoint (URL):</strong> The address of the resource (e.g., <code>/api/users/5</code>).</li>
+                  <li><strong>Headers:</strong> Key-value pairs providing metadata (e.g., <code>Content-Type: application/json</code>, <code>Authorization: Bearer token</code>).</li>
+                  <li><strong>Body:</strong> The payload data sent to the server (typically in JSON format, used in POST/PUT/PATCH).</li>
+                </ul>
+              </div>
+
+              <div class="anatomy-card card">
+                <h3><i class="fa-solid fa-reply-all text-gradient"></i> The Response</h3>
+                <ul>
+                  <li><strong>Status Code:</strong> A number indicating the outcome (e.g., <code>200 OK</code>, <code>404 Not Found</code>).</li>
+                  <li><strong>Headers:</strong> Metadata about the response (e.g., <code>Content-Type: application/json</code>, <code>Date</code>, <code>Server</code>).</li>
+                  <li><strong>Body:</strong> The data returned by the server (e.g., JSON representation of the resource, or an error message).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5: Best Practices -->
+          <div id="best-practices" class="guide-section">
+            <h2>REST API Design Best Practices</h2>
+            <p>When designing or building a REST API, developers should follow these conventions to build clean, maintainable, and predictable interfaces:</p>
+            
+            <div class="rules-list">
+              <div class="rule-box">
+                <h4>1. Use Plural Nouns for Resources</h4>
+                <p>Endpoints should represent resources as entities. Use plural nouns rather than verbs.</p>
+                <div class="good-bad">
+                  <div class="bad"><i class="fa-regular fa-circle-xmark"></i> <code>/getUser</code> or <code>/deleteUser?id=5</code></div>
+                  <div class="good"><i class="fa-regular fa-circle-check"></i> <code>GET /users</code> or <code>DELETE /users/5</code></div>
+                </div>
+              </div>
+
+              <div class="rule-box">
+                <h4>2. Use Logical Nesting for Relationships</h4>
+                <p>If a resource belongs to another resource, reflect this hierarchy in the endpoint paths.</p>
+                <p><em>Example:</em> <code>GET /users/5/orders</code> gets orders belonging to user #5.</p>
+              </div>
+
+              <div class="rule-box">
+                <h4>3. Use Standard HTTP Status Codes</h4>
+                <p>Always respond with the appropriate HTTP status code so the client immediately knows what went wrong or if the request succeeded.</p>
+              </div>
+
+              <div class="rule-box">
+                <h4>4. Handle Errors Gracefully</h4>
+                <p>When an error occurs, return a consistent error object structure in the body so developers can parse the root cause.</p>
+                <pre class="code-block">{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "The email field is required."
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: QUIZ (Interactive Learning Check) -->
+    <section id="quiz" class="tab-content">
+      <div class="section-header">
+        <h1>REST API Practice Quiz</h1>
+        <p>Test your knowledge of REST methods, responses, status codes, and design conventions.</p>
+      </div>
+
+      <div class="quiz-container-inner max-w-md card">
+        <div id="quiz-start-screen" class="quiz-screen active text-center">
+          <div class="quiz-icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <h2>Ready to test your skills?</h2>
+          <p>This interactive quiz consists of 6 scenario-based questions that will verify your understanding of RESTful API principles. Challenge yourself to get a perfect score!</p>
+          <button id="start-quiz-btn" class="btn btn-primary btn-lg">Start Quiz <i class="fa-solid fa-play"></i></button>
+        </div>
+
+        <div id="quiz-question-screen" class="quiz-screen">
+          <div class="quiz-header-status">
+            <span class="question-counter">Question <span id="current-q-num">1</span> of 6</span>
+            <div class="progress-bar-container">
+              <div id="quiz-progress" class="progress-bar" style="width: 16%;"></div>
+            </div>
+            <span id="score-counter"><i class="fa-solid fa-star text-warning"></i> Score: <span id="current-score">0</span></span>
+          </div>
+
+          <h3 id="question-text" class="question-title">What is the most appropriate HTTP method to retrieve a user's details by their ID?</h3>
+          
+          <div class="options-container" id="options-container">
+            <!-- Option buttons will be dynamically injected here -->
+          </div>
+
+          <div id="explanation-container" class="explanation-box" style="display: none;">
+            <h4 id="explanation-title">Incorrect</h4>
+            <p id="explanation-text">GET is the standard HTTP method used to read or retrieve a representation of a resource.</p>
+            <button id="next-question-btn" class="btn btn-primary btn-sm">Next Question <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <div id="quiz-result-screen" class="quiz-screen text-center">
+          <div id="result-icon-container" class="result-badge">
+            <i class="fa-solid fa-trophy text-warning"></i>
+          </div>
+          <h2 id="result-title">Excellent Job!</h2>
+          <p id="result-score-text">You scored 5 out of 6 points.</p>
+          <p id="result-feedback">You have a strong understanding of REST APIs!</p>
+          <div class="quiz-action-buttons">
+            <button id="restart-quiz-btn" class="btn btn-primary"><i class="fa-solid fa-rotate-left"></i> Try Again</button>
+            <button id="quiz-to-playground-btn" class="btn btn-secondary"><i class="fa-solid fa-laptop-code"></i> Back to Playground</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 RESTify Learning Hub. Built with ❤️ for REST API beginners.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
